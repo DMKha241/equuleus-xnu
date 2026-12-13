@@ -38,6 +38,8 @@ jobs:
       - name: Restore public headers omitted from the 12377 tag
         run: |
           set -euo pipefail
+          git clone --depth 1 --branch xnu-12377.121.6 \
+            https://github.com/apple-oss-distributions/xnu.git xnu-26
           git clone --depth 1 --branch xnu-8796.101.5             https://github.com/apple-oss-distributions/xnu.git xnu-8796
           mkdir -p xnu-26/EXTERNAL_HEADERS
           cp -a xnu-8796/EXTERNAL_HEADERS/TrustCache xnu-26/EXTERNAL_HEADERS/
@@ -48,8 +50,6 @@ jobs:
           RC_DARWIN_KERNEL_VERSION: "25.5.0"
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch xnu-12377.121.6 \
-            https://github.com/apple-oss-distributions/xnu.git xnu-26
           cd xnu-26
           make SDKROOT=macosx ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=RELEASE \
             BUILD_WERROR=0 DO_CTFMERGE=0 -j"$(sysctl -n hw.ncpu)"
