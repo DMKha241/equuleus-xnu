@@ -49,9 +49,11 @@ jobs:
           sudo mkdir -p "$KF/Headers" "$KF/PrivateHeaders"
           sudo cp -R "$KDK/System/Library/Frameworks/Kernel.framework/Headers/." "$KF/Headers/" 2>/dev/null || true
           sudo cp -R "$KDK/System/Library/Frameworks/Kernel.framework/PrivateHeaders/." "$KF/PrivateHeaders/" 2>/dev/null || true
-          FH="$(find /System/Library/Frameworks /Library/Developer/KDKs -name firehose_buffer_private.h 2>/dev/null | head -1)"
-          if [ -n "$FH" ]; then sudo mkdir -p "$KF/PrivateHeaders/os"; sudo cp "$FH" "$KF/PrivateHeaders/os/"; fi
-          ls "$KF/PrivateHeaders/os/firehose_buffer_private.h" 2>/dev/null || true
+          git clone --depth 1 --branch libdispatch-1477.100.9 \
+            https://github.com/apple-oss-distributions/libdispatch.git libdispatch-public
+          sudo mkdir -p "$SDK/usr/include/os"
+          sudo cp libdispatch-public/os/*firehose* "$SDK/usr/include/os/" 2>/dev/null || true
+          ls "$SDK/usr/include/os/firehose_buffer_private.h"
       - name: Restore public headers omitted from the 12377 tag
         run: |
           set -euo pipefail
