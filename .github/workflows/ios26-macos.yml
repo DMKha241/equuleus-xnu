@@ -27,6 +27,8 @@ jobs:
       - name: Show toolchain
         run: xcodebuild -version && xcrun --sdk macosx --show-sdk-version
       - name: Build public XNU 12377 (no KDK, no firmware)
+        env:
+          RC_DARWIN_KERNEL_VERSION: "25.5.0"
         run: |
           set -euo pipefail
           git clone --depth 1 --branch xnu-12377.121.6 \
