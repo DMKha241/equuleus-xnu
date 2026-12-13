@@ -26,6 +26,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Show toolchain
         run: xcodebuild -version && xcrun --sdk macosx --show-sdk-version
+      - name: Build public AvailabilityVersions (APSL)
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch AvailabilityVersions-141.1             https://github.com/apple-oss-distributions/AvailabilityVersions.git availability
+          make -C availability install DSTROOT="$PWD/availability-root" -j"$(sysctl -n hw.ncpu)"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          sudo mkdir -p "$SDK/usr/local/libexec"
+          sudo cp "$PWD/availability-root/usr/local/libexec/availability.pl" "$SDK/usr/local/libexec/"
+          test -x "$SDK/usr/local/libexec/availability.pl"
       - name: Build public XNU 12377 (no KDK, no firmware)
         env:
           RC_DARWIN_KERNEL_VERSION: "25.5.0"
