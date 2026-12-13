@@ -51,8 +51,12 @@ jobs:
           sudo cp -R "$KDK/System/Library/Frameworks/Kernel.framework/PrivateHeaders/." "$KF/PrivateHeaders/" 2>/dev/null || true
           git clone --depth 1 --branch libdispatch-1477.100.9 \
             https://github.com/apple-oss-distributions/libdispatch.git libdispatch-public
-          sudo mkdir -p "$SDK/usr/include/os"
-          sudo cp libdispatch-public/os/*firehose* "$SDK/usr/include/os/" 2>/dev/null || true
+          for d in "$SDK/usr/include/os" \
+                   "$KDK/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/os" \
+                   "$KDK/System/Library/Frameworks/Kernel.framework/Versions/A/Headers/os"; do
+            sudo mkdir -p "$d"
+            sudo cp libdispatch-public/os/*firehose* "$d/" 2>/dev/null || true
+          done
           ls "$SDK/usr/include/os/firehose_buffer_private.h"
       - name: Restore public headers omitted from the 12377 tag
         run: |
