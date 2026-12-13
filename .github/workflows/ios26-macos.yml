@@ -51,8 +51,14 @@ jobs:
           sudo cp -R "$KDK/System/Library/Frameworks/Kernel.framework/PrivateHeaders/." "$KF/PrivateHeaders/" 2>/dev/null || true
           curl -L --fail -o firehose_buffer_private.h \
             https://raw.githubusercontent.com/ravynsoft/ravynos/master/Developer/ravynOS.sdk/usr/local/include/kernel/os/firehose_buffer_private.h
-          sed -i '' 's/^#if OS_FIREHOSE_SPI$/#if 1/' firehose_buffer_private.h
-          sed -i '' 's/^void$/bool/; s/^__firehose_merge_updates(firehose_push_reply_t update);/bool __firehose_merge_updates(firehose_push_reply_t update);/' firehose_buffer_private.h
+          python3 - <<'PYH'
+          from pathlib import Path
+          p = Path("firehose_buffer_private.h")
+          s = p.read_text()
+          s = s.replace("#if OS_FIREHOSE_SPI", "#if 1", 1)
+          s = s.replace("void\n__firehose_merge_updates", "bool\n__firehose_merge_updates", 1)
+          p.write_text(s)
+          PYH
           for d in "$SDK/usr/include/os" \
                    "$KDK/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/os" \
                    "$KDK/System/Library/Frameworks/Kernel.framework/Versions/A/Headers/os"; do
