@@ -43,7 +43,13 @@ jobs:
           hdiutil attach /tmp/kdk.dmg -nobrowse -readonly
           sudo installer -pkg "/Volumes/Kernel Debug Kit/KernelDebugKit.pkg" -target /
           hdiutil detach "/Volumes/Kernel Debug Kit"
-          ls -d /Library/Developer/KDKs/KDK_26.5*
+          KDK="$(ls -d /Library/Developer/KDKs/KDK_26.5* | head -1)"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          KF="$SDK/System/Library/Frameworks/Kernel.framework/Versions/A"
+          sudo mkdir -p "$KF/Headers" "$KF/PrivateHeaders"
+          sudo cp -R "$KDK/System/Library/Frameworks/Kernel.framework/Headers/." "$KF/Headers/" 2>/dev/null || true
+          sudo cp -R "$KDK/System/Library/Frameworks/Kernel.framework/PrivateHeaders/." "$KF/PrivateHeaders/" 2>/dev/null || true
+          ls "$KF/PrivateHeaders/os/firehose_buffer_private.h" "$KF/Headers/os/firehose_buffer_private.h" 2>/dev/null || true
       - name: Restore public headers omitted from the 12377 tag
         run: |
           set -euo pipefail
