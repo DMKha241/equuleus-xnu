@@ -108,7 +108,8 @@ jobs:
             ARCHS=arm64 VALID_ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO GCC_TREAT_WARNINGS_AS_ERRORS=NO \
             OBJROOT="$PWD/build-firehose/obj" SYMROOT="$PWD/build-firehose/sym" \
-            DSTROOT="$ROOT" FAKEROOT_DIR="$ROOT" MACOSX_DEPLOYMENT_TARGET=26.0
+            DSTROOT="$ROOT" FAKEROOT_DIR="$ROOT" MACOSX_DEPLOYMENT_TARGET=26.0 \
+            OTHER_CFLAGS="-I$ROOT/usr/local/include -I$ROOT/usr/include -I$ROOT/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders"
           ls "$ROOT/usr/local/lib/kernel/libfirehose_kernel.a"
       - name: Build public XNU 12377 (no KDK, no firmware)
         env:
