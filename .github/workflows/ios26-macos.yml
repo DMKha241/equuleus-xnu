@@ -39,6 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 --branch xnu-8796.101.5             https://github.com/apple-oss-distributions/xnu.git xnu-8796
+          mkdir -p xnu-26/EXTERNAL_HEADERS
           cp -a xnu-8796/EXTERNAL_HEADERS/TrustCache xnu-26/EXTERNAL_HEADERS/
           git clone --depth 1 --branch xnu-10063.121.3             https://github.com/apple-oss-distributions/xnu.git xnu-10063
           cp -a xnu-10063/EXTERNAL_HEADERS/CoreEntitlements xnu-26/EXTERNAL_HEADERS/
