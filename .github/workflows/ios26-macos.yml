@@ -51,7 +51,7 @@ jobs:
           sudo cp -R "$KDK/System/Library/Frameworks/Kernel.framework/PrivateHeaders/." "$KF/PrivateHeaders/" 2>/dev/null || true
           curl -L --fail -o firehose_buffer_private.h \
             https://raw.githubusercontent.com/ravynsoft/ravynos/master/Developer/ravynOS.sdk/usr/local/include/kernel/os/firehose_buffer_private.h
-          sed -i 's/^#if OS_FIREHOSE_SPI$/#if 1/' firehose_buffer_private.h
+          sed -i '' 's/^#if OS_FIREHOSE_SPI$/#if 1/' firehose_buffer_private.h
           for d in "$SDK/usr/include/os" \
                    "$KDK/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/os" \
                    "$KDK/System/Library/Frameworks/Kernel.framework/Versions/A/Headers/os"; do
