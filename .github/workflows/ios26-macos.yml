@@ -76,14 +76,44 @@ jobs:
           cp -a xnu-8796/EXTERNAL_HEADERS/TrustCache xnu-26/EXTERNAL_HEADERS/
           git clone --depth 1 --branch xnu-10063.121.3             https://github.com/apple-oss-distributions/xnu.git xnu-10063
           cp -a xnu-10063/EXTERNAL_HEADERS/CoreEntitlements xnu-26/EXTERNAL_HEADERS/
+      - name: Build public libfirehose_kernel (UniXNU recipe)
+        run: |
+          set -euo pipefail
+          brew install unifdef >/dev/null 2>&1 || true
+          git clone --depth 1 --branch libdispatch-1477.100.9 \
+            https://github.com/apple-oss-distributions/libdispatch.git libdispatch-work
+          python3 - <<'PYH'
+          from pathlib import Path
+          p = Path("libdispatch-work/xcodeconfig/libfirehose_kernel.xcconfig")
+          s = p.read_text()
+          s = s.replace("$(SDKROOT)/System/Library/Frameworks/Kernel.framework", "$(FAKEROOT_DIR)/System/Library/Frameworks/Kernel.framework")
+          s = s.replace("$(SDKROOT)/usr/local/include", "$(FAKEROOT_DIR)/usr/local/include")
+          p.write_text(s)
+          PYH
+          KDK="$(ls -d /Library/Developer/KDKs/KDK_26.5* | head -1)"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          ROOT="$PWD/fakeroot"
+          mkdir -p "$ROOT/System/Library/Frameworks/Kernel.framework/Headers" \
+                   "$ROOT/System/Library/Frameworks/Kernel.framework/PrivateHeaders" \
+                   "$ROOT/usr/local/include" "$ROOT/usr/include"
+          cp -R "$SDK/System/Library/Frameworks/Kernel.framework/Versions/A/Headers/." \
+                "$ROOT/System/Library/Frameworks/Kernel.framework/Headers/" 2>/dev/null || true
+          cp -R "$KDK/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/." \
+                "$ROOT/System/Library/Frameworks/Kernel.framework/PrivateHeaders/" 2>/dev/null || true
+          xcodebuild install -project libdispatch-work/libdispatch.xcodeproj \
+            -target libfirehose_kernel -configuration Release -sdk macosx \
+            ARCHS=arm64 VALID_ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO GCC_TREAT_WARNINGS_AS_ERRORS=NO \
+            OBJROOT="$PWD/build-firehose/obj" SYMROOT="$PWD/build-firehose/sym" \
+            DSTROOT="$ROOT" FAKEROOT_DIR="$ROOT" MACOSX_DEPLOYMENT_TARGET=26.0
+          ls "$ROOT/usr/local/lib/kernel/libfirehose_kernel.a"
       - name: Build public XNU 12377 (no KDK, no firmware)
         env:
           RC_DARWIN_KERNEL_VERSION: "25.5.0"
           USE_KDK: "1"
         run: |
           set -euo pipefail
-          KDK="$(ls -d /Library/Developer/KDKs/KDK_26.5* | head -1)"
-          export KDKROOT="$KDK"
+          export KDKROOT="$PWD/fakeroot"
           cd xnu-26
           set +e
           make SDKROOT=macosx KDKROOT="$KDKROOT" ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=RELEASE \
