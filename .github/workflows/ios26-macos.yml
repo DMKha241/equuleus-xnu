@@ -35,6 +35,15 @@ jobs:
           sudo mkdir -p "$SDK/usr/local/libexec"
           sudo cp "$PWD/availability-root/usr/local/libexec/availability.pl" "$SDK/usr/local/libexec/"
           test -x "$SDK/usr/local/libexec/availability.pl"
+      - name: Install KDK 26.5 (Apple, build input only; never committed)
+        run: |
+          set -euo pipefail
+          curl -L --fail -o /tmp/kdk.dmg \
+            https://github.com/dortania/KdkSupportPkg/releases/download/25F71/Kernel_Debug_Kit_26.5_build_25F71.dmg
+          hdiutil attach /tmp/kdk.dmg -nobrowse -readonly
+          sudo installer -pkg "/Volumes/Kernel Debug Kit/KernelDebugKit.pkg" -target /
+          hdiutil detach "/Volumes/Kernel Debug Kit"
+          ls -d /Library/Developer/KDKs/KDK_26.5*
       - name: Restore public headers omitted from the 12377 tag
         run: |
           set -euo pipefail
@@ -48,10 +57,13 @@ jobs:
       - name: Build public XNU 12377 (no KDK, no firmware)
         env:
           RC_DARWIN_KERNEL_VERSION: "25.5.0"
+          USE_KDK: "1"
         run: |
           set -euo pipefail
+          KDK="$(ls -d /Library/Developer/KDKs/KDK_26.5* | head -1)"
+          export KDKROOT="$KDK"
           cd xnu-26
-          make SDKROOT=macosx ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=RELEASE \
+          make SDKROOT=macosx KDKROOT="$KDKROOT" ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=RELEASE \
             BUILD_WERROR=0 DO_CTFMERGE=0 -j"$(sysctl -n hw.ncpu)"
       - name: Stage artifact
         run: |
