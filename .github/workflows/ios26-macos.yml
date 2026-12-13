@@ -98,6 +98,9 @@ jobs:
                    "$ROOT/usr/local/include" "$ROOT/usr/include"
           cp -R "$SDK/System/Library/Frameworks/Kernel.framework/Versions/A/Headers/." \
                 "$ROOT/System/Library/Frameworks/Kernel.framework/Headers/" 2>/dev/null || true
+          mkdir -p "$ROOT/usr/local/include/os" "$ROOT/usr/include/os"
+          cp xnu-26/libkern/os/*.h "$ROOT/usr/local/include/os/" 2>/dev/null || true
+          cp xnu-26/libkern/os/*.h "$ROOT/usr/include/os/" 2>/dev/null || true
           cp -R "$KDK/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/." \
                 "$ROOT/System/Library/Frameworks/Kernel.framework/PrivateHeaders/" 2>/dev/null || true
           xcodebuild install -project libdispatch-work/libdispatch.xcodeproj \
