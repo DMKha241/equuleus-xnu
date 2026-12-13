@@ -1,0 +1,47 @@
+name: ios26-macos-build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/ios26-macos.yml"
+      - "tools/tests/check-no-closed-assets.py"
+
+permissions:
+  contents: read
+
+jobs:
+  license-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No Apple-proprietary assets in the tree
+        run: python3 tools/tests/check-no-closed-assets.py
+
+  xnu-26-public:
+    needs: license-guard
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: xcodebuild -version && xcrun --sdk macosx --show-sdk-version
+      - name: Build public XNU 12377 (no KDK, no firmware)
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch xnu-12377.121.6 \
+            https://github.com/apple-oss-distributions/xnu.git xnu-26
+          cd xnu-26
+          make SDKROOT=macosx ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=RELEASE \
+            BUILD_WERROR=0 DO_CTFMERGE=0 -j"$(sysctl -n hw.ncpu)"
+      - name: Stage artifact
+        run: |
+          mkdir -p out
+          cp xnu-26/BUILD/obj/RELEASE_ARM64_T6020/mach.release.t6020 out/ 2>/dev/null || \
+          cp xnu-26/BUILD/obj/RELEASE_ARM64_*/mach.release.* out/
+          shasum -a 256 out/* | tee out/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xnu-12377-public-arm64
+          path: out/
+          if-no-files-found: error
