@@ -35,6 +35,13 @@ jobs:
           sudo mkdir -p "$SDK/usr/local/libexec"
           sudo cp "$PWD/availability-root/usr/local/libexec/availability.pl" "$SDK/usr/local/libexec/"
           test -x "$SDK/usr/local/libexec/availability.pl"
+      - name: Restore public headers omitted from the 12377 tag
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch xnu-8796.101.5             https://github.com/apple-oss-distributions/xnu.git xnu-8796
+          cp -a xnu-8796/EXTERNAL_HEADERS/TrustCache xnu-26/EXTERNAL_HEADERS/
+          git clone --depth 1 --branch xnu-10063.121.3             https://github.com/apple-oss-distributions/xnu.git xnu-10063
+          cp -a xnu-10063/EXTERNAL_HEADERS/CoreEntitlements xnu-26/EXTERNAL_HEADERS/
       - name: Build public XNU 12377 (no KDK, no firmware)
         env:
           RC_DARWIN_KERNEL_VERSION: "25.5.0"
